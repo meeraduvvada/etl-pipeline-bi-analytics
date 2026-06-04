@@ -1,0 +1,147 @@
+pipeline:
+  name: "UW Husky Health Center ETL"
+  version: "1.0.0"
+  random_seed: 42
+
+paths:
+  staging_raw: "staging/raw"
+  staging_extracted: "staging/extracted"
+  warehouse: "warehouse/husky_health.duckdb"
+  powerbi_exports: "powerbi_exports"
+  logs: "logs"
+
+mock_data:
+  num_patients: 200
+  num_encounters: 450
+  survey_response_rate: 0.75  # fraction of encounters that get a survey
+
+  terms:
+    - name: "Fall 2023"
+      start: "2023-08-28"
+      end: "2023-12-15"
+      academic_year: "AY 2023-24"
+      sort_order: 1
+      encounter_share: 0.40
+    - name: "Spring 2024"
+      start: "2024-01-08"
+      end: "2024-05-10"
+      academic_year: "AY 2023-24"
+      sort_order: 2
+      encounter_share: 0.40
+    - name: "Summer 2024"
+      start: "2024-06-17"
+      end: "2024-08-23"
+      academic_year: "AY 2023-24"
+      sort_order: 3
+      encounter_share: 0.20
+
+  providers:
+    - provider_id: "PROV-001"
+      provider_name: "Dr. Nguyen"
+      department: "Primary care"
+      specialty: "Internal Medicine"
+      npi: "1902837465"
+      weight: 0.22
+    - provider_id: "PROV-002"
+      provider_name: "Dr. Patel"
+      department: "Mental health"
+      specialty: "Counseling Psychology"
+      npi: "1823746501"
+      weight: 0.22
+    - provider_id: "PROV-003"
+      provider_name: "Dr. Kim"
+      department: "Urgent care"
+      specialty: "Emergency Medicine"
+      npi: "1734856290"
+      weight: 0.18
+    - provider_id: "PROV-004"
+      provider_name: "Dr. Torres"
+      department: "Primary care"
+      specialty: "Family Medicine"
+      npi: "1645967380"
+      weight: 0.20
+    - provider_id: "PROV-005"
+      provider_name: "Dr. Walsh"
+      department: "Mental health"
+      specialty: "Clinical Psychology"
+      npi: "1556078471"
+      weight: 0.18
+
+  departments:
+    - name: "Primary care"
+      visit_type: "Primary care"
+      budget_full_term: 330000
+      budget_summer: 95000
+    - name: "Mental health"
+      visit_type: "Mental health"
+      budget_full_term: 200000
+      budget_summer: 58000
+    - name: "Urgent care"
+      visit_type: "Urgent care"
+      budget_full_term: 150000
+      budget_summer: 42000
+    - name: "Lab / imaging"
+      visit_type: null
+      budget_full_term: 65000
+      budget_summer: 18000
+
+  colleges:
+    - "College of Arts & Sciences"
+    - "College of Engineering"
+    - "College of Education"
+    - "Foster School of Business"
+    - "School of Public Health"
+    - "Information School"
+    - "Non-student"
+
+  student_levels:
+    - "Undergraduate"
+    - "Graduate"
+
+  insurance_types:
+    - name: "Student insurance (SHIP)"
+      weight: 0.65
+    - name: "Self-pay"
+      weight: 0.12
+    - name: "Medicaid"
+      weight: 0.13
+    - name: "Private insurance"
+      weight: 0.10
+
+  provider_capacity:
+    # Slots available per provider per term (for utilization calculation)
+    full_term: 200
+    summer_term: 120
+
+  charge_ranges:
+    "Primary care":
+      min: 150.0
+      max: 250.0
+    "Mental health":
+      min: 180.0
+      max: 280.0
+    "Urgent care":
+      min: 200.0
+      max: 350.0
+
+  payment_rate_by_payer:
+    "Student insurance (SHIP)": 0.87
+    "Self-pay": 0.60
+    "Medicaid": 0.72
+    "Private insurance": 0.90
+
+  cpt_codes:
+    "Primary care": ["99213", "99214", "99203", "99204"]
+    "Mental health": ["90834", "90837", "90791", "90847"]
+    "Urgent care": ["99283", "99284", "99285", "99282"]
+
+data_quality:
+  max_null_rate: 0.05
+  expected_tables:
+    - "dim_academic_calendar"
+    - "dim_myfd_budget"
+    - "dim_providers"
+    - "fact_encounters"
+    - "fact_billing"
+    - "fact_followups"
+    - "fact_survey"
