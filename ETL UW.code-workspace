@@ -1,0 +1,24 @@
+{
+	"folders": [
+		{
+			"name": "data",
+			"path": "../../../uhs_etl/data"
+		},
+		{
+			"name": "extract",
+			"path": "../../../uhs_etl/extract"
+		},
+		{
+			"name": "transform",
+			"path": "../../../uhs_etl/transform"
+		},
+		{
+			"name": "load",
+			"path": "../../../uhs_etl/load"
+		},
+		{
+			"name": "logs",
+			"path": "../../../uhs_etl/logs"
+		}
+	]
+}
